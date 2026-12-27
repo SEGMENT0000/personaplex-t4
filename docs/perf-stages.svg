@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 388" width="880" height="388" role="img" aria-label="GPU stage time per frame: encode, LM, decode, serial sum, overlapped wall time">
+  <style>
+    .t { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #111827; }
+    .name { font-size: 12.5px; font-weight: 600; fill: #111827; }
+    .sub { font-size: 11px; fill: #6b7280; }
+    .val { font-size: 12.5px; font-weight: 700; fill: #111827; }
+    .valm { font-size: 10.5px; font-weight: 500; fill: #6b7280; }
+    .val, .valm { paint-order: stroke; stroke: #ffffff; stroke-width: 3.5px; stroke-linejoin: round; }
+    .tick { font-size: 11px; fill: #6b7280; }
+    .grid { stroke: #eef2f7; stroke-width: 1; }
+    .axis { stroke: #cbd5e1; stroke-width: 1; }
+  </style>
+
+  <rect x="1" y="1" width="878" height="386" rx="14" fill="#ffffff" stroke="#e5e7eb"/>
+
+  <text x="32" y="40" class="t" font-size="18" font-weight="650">Where the buffered frame time goes</text>
+  <text x="32" y="62" class="t" font-size="12.5" fill="#6b7280">GPU-event averages per frame (profiled run, 2026-12-26). Encode, LM and decode run concurrently; the LM step sets the pace.</text>
+
+  <!-- grid: 0..110 ms -> x = 320 + 4 * ms (0 at 320, 110 at 760) -->
+  <line x1="400" y1="92" x2="400" y2="300" class="grid"/>
+  <line x1="480" y1="92" x2="480" y2="300" class="grid"/>
+  <line x1="560" y1="92" x2="560" y2="300" class="grid"/>
+  <line x1="640" y1="92" x2="640" y2="300" class="grid"/>
+  <line x1="720" y1="92" x2="720" y2="300" class="grid"/>
+
+  <!-- real-time budget -->
+  <line x1="640" y1="88" x2="640" y2="300" stroke="#e11d48" stroke-width="1.4" stroke-dasharray="4 4"/>
+  <text x="646" y="84" class="t" font-size="11" font-weight="600" fill="#be123c">80 ms real-time budget</text>
+
+  <!-- row 1: encode 14.8 -->
+  <text x="32" y="122" class="t name">Mimi encode (GPU)</text>
+  <text x="32" y="138" class="t sub">H2D copy, encode graph, clone codes</text>
+  <rect x="320" y="116" width="59.2" height="16" rx="3" fill="#2563eb"/>
+  <text x="387" y="128" class="t"><tspan class="val">14.8</tspan><tspan class="valm" dx="3">ms</tspan></text>
+
+  <!-- row 2: LM step 73.9 -->
+  <text x="32" y="166" class="t name">LM step (GPU)</text>
+  <text x="32" y="182" class="t sub">transformer + 16 depformer steps, graphs</text>
+  <rect x="320" y="160" width="295.6" height="16" rx="3" fill="#d97706"/>
+  <text x="623" y="172" class="t"><tspan class="val">73.9</tspan><tspan class="valm" dx="3">ms</tspan></text>
+
+  <!-- row 3: decode 11.5 -->
+  <text x="32" y="210" class="t name">Mimi decode (GPU)</text>
+  <text x="32" y="226" class="t sub">decode graph, async D2H to pinned memory</text>
+  <rect x="320" y="204" width="46.0" height="16" rx="3" fill="#0d9488"/>
+  <text x="374" y="216" class="t"><tspan class="val">11.5</tspan><tspan class="valm" dx="3">ms</tspan></text>
+
+  <!-- row 4: serial sum ~100.2 -->
+  <text x="32" y="256" class="t name">If serialized (sum)</text>
+  <text x="32" y="272" class="t sub">what the stock sequential loop would spend</text>
+  <rect x="320" y="250" width="400.8" height="16" rx="3" fill="#cbd5e1"/>
+  <text x="728" y="262" class="t"><tspan class="val">≈100.2</tspan><tspan class="valm" dx="3">ms</tspan></text>
+
+  <!-- row 5: overlapped wall 73.8 -->
+  <text x="32" y="300" class="t name">Overlapped wall time</text>
+  <text x="32" y="316" class="t sub">measured mean, 5 blocks, 250 frames</text>
+  <rect x="320" y="294" width="295.2" height="16" rx="3" fill="#2563eb"/>
+  <text x="623" y="306" class="t"><tspan class="val">73.8</tspan><tspan class="valm" dx="3">ms</tspan></text>
+
+  <!-- axis at y=328 -->
+  <line x1="320" y1="328" x2="760" y2="328" class="axis"/>
+  <text x="320" y="346" class="t tick" text-anchor="middle">0</text>
+  <text x="400" y="346" class="t tick" text-anchor="middle">20</text>
+  <text x="480" y="346" class="t tick" text-anchor="middle">40</text>
+  <text x="560" y="346" class="t tick" text-anchor="middle">60</text>
+  <text x="640" y="346" class="t tick" text-anchor="middle">80</text>
+  <text x="720" y="346" class="t tick" text-anchor="middle">100 ms</text>
+
+  <text x="32" y="372" class="t" font-size="11" fill="#6b7280">Sum is 14.8 + 73.9 + 11.5 from per-stage GPU timing events. Overlapped mode hides encode and decode behind the LM step.</text>
+</svg>
